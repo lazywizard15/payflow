@@ -1,19 +1,21 @@
 # PayFlow Architecture
 
-## Initial implementation
-A Spring Boot modular monolith backed by MongoDB replica-set transactions. One request atomically inserts a payment and two ledger entries. A compound unique index on (merchantId, idempotencyKey) prevents duplicate payment creation. Requests are identified by a normalized SHA-256 fingerprint. This is a **simulation**, not a real payment gateway.
+## Architecture
+A Spring Boot modular monolith persists payment records and a two-entry journal in a MongoDB replica set. Angular communicates with the Spring Boot API through an Nginx reverse proxy. JasperReports renders PDF exports. HTTP correlation IDs support troubleshooting.
 
-## Important constraints
-- MongoDB multi-document transactions require a replica set.
-- The demonstration ledger stores direction and amount but does not yet enforce available balances.
-- Unique-key contention returns HTTP 409 with safe retry instructions; it does not currently replay a concurrent winner automatically.
-- Simulated transfer completion is not settlement with an external financial institution.
-- This is *not* PCI-DSS-compliant or suitable for storing real payment credentials.
+## Consistency and idempotency
+A unique MongoDB compound index on (merchantId, idempotencyKey) prevents duplicate records per merchant. Normalized payment details are hashed into an SHA-256 fingerprint. On replay, equal content returns the existing payment; mismatched content is rejected. The payment record and two ledger entries are written in a MongoDB transaction.
 
-## Roadmap
-1. Angular dashboard and transaction explorer.
-2. Refunds, immutable reversal entries and account balances.
-3. Reconciliation and synthetic bank statement matching.
-4. JasperReports, audit trail and incident investigation.
-5. Authentication, roles, operational controls and observability.
-6. Integration, concurrency, mutation and load tests.
+During the first concurrent submission of the same key, the losing writer can receive HTTP 409. That writer should retry the identical request after the winning transaction commits.
+
+## Accounting model limitations
+The journal debits one source account and credits another, but account balances and overdraft rules are not yet enforced. Account identifiers are arbitrary synthetic strings. Payment status COMPLETED means stored internally, not settled by a bank or card network.
+
+## Reconciliation limitations
+The `/api/v1/operations/reconcile` endpoint inspects 100 recent records for one matched debit and credit of the original amount. It does not yet match external settlement statements.
+
+## Security and deployment
+No identity verification, tenant isolation, secrets management, audit immutability or payment credential vault exists. All routes are currently public **for localhost demonstration only**. Never deploy this service publicly.
+
+## Verification status
+Source was committed through GitHub integration; package builds and runtime tests remain to be confirmed by CI or local execution. Metrics are intentionally absent until measured.

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="payflow_payments" pageWidth="595" pageHeight="842" columnWidth="515" leftMargin="40" rightMargin="40" topMargin="40" bottomMargin="40">
+    <field name="paymentId" class="java.lang.String"/>
+    <field name="amount" class="java.lang.String"/>
+    <field name="currency" class="java.lang.String"/>
+    <field name="status" class="java.lang.String"/>
+    <title>
+        <band height="70">
+            <staticText><reportElement x="0" y="0" width="515" height="30"/><textElement><font size="18" isBold="true"/></textElement><text><![CDATA[PayFlow — Payment Report]]></text></staticText>
+            <staticText><reportElement x="0" y="38" width="515" height="18"/><text><![CDATA[Simulated payments. Not a bank statement. Latest 500 records maximum.]]></text></staticText>
+        </band>
+    </title>
+    <columnHeader>
+        <band height="28">
+            <staticText><reportElement x="0" y="2" width="280" height="22"/><textElement><font isBold="true"/></textElement><text><![CDATA[Payment ID]]></text></staticText>
+            <staticText><reportElement x="280" y="2" width="90" height="22"/><textElement><font isBold="true"/></textElement><text><![CDATA[Amount]]></text></staticText>
+            <staticText><reportElement x="370" y="2" width="60" height="22"/><textElement><font isBold="true"/></textElement><text><![CDATA[CCY]]></text></staticText>
+            <staticText><reportElement x="430" y="2" width="85" height="22"/><textElement><font isBold="true"/></textElement><text><![CDATA[Status]]></text></staticText>
+        </band>
+    </columnHeader>
+    <detail>
+        <band height="24">
+            <textField><reportElement x="0" y="1" width="280" height="20"/><textFieldExpression><![CDATA[$F{paymentId}]]></textFieldExpression></textField>
+            <textField><reportElement x="280" y="1" width="90" height="20"/><textFieldExpression><![CDATA[$F{amount}]]></textFieldExpression></textField>
+            <textField><reportElement x="370" y="1" width="60" height="20"/><textFieldExpression><![CDATA[$F{currency}]]></textFieldExpression></textField>
+            <textField><reportElement x="430" y="1" width="85" height="20"/><textFieldExpression><![CDATA[$F{status}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+</jasperReport>
