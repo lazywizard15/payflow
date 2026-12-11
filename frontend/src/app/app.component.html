@@ -1,0 +1,54 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">P</span><div><strong>PayFlow</strong><small>PAYMENT OPERATIONS</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <button *ngFor="let tab of tabs" type="button" [class.active]="activeTab === tab" (click)="activeTab = tab">{{tab}}</button>
+    <div class="side-bottom"><span class="live-dot"></span> Demo environment <small>Synthetic transactions only</small></div>
+  </aside>
+  <main class="main">
+    <header><div><p class="eyebrow">OPERATIONS / {{activeTab | uppercase}}</p><h1>{{activeTab}}</h1></div><span class="env">● DEVELOPMENT</span></header>
+    <div class="alert error" role="alert" *ngIf="error">{{error}} <button type="button" (click)="error = ''">Dismiss</button></div>
+    <div class="alert success" role="status" *ngIf="status">{{status}}</div>
+    <ng-container *ngIf="activeTab === 'Dashboard'">
+      <p class="lead">Monitor payment records and account journal entries in your local development environment.</p>
+      <section class="stats">
+        <article><span>Transaction volume</span><strong>{{totalVolume | currency:'USD'}}</strong><small>Loaded transactions</small></article>
+        <article><span>Total payments</span><strong>{{payments.length}}</strong><small>Demo environment</small></article>
+        <article><span>Completed payments</span><strong>{{successRate | number:'1.0-2'}}%</strong><small>Not an availability SLO</small></article>
+      </section>
+      <div class="panel">
+        <div class="panel-head"><div><h2>Recent transactions</h2><p>Latest 50 recorded payments</p></div><div><button class="secondary" (click)="refresh()">Refresh</button><button class="primary" (click)="report()">Download PDF</button></div></div>
+        <div class="table-scroll"><table><thead><tr><th>ID</th><th>From</th><th>To</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody><tr *ngFor="let p of payments" (click)="inspect(p); activeTab = 'Investigation'"><td class="mono">{{p.id.slice(0, 8)}}…</td><td>{{p.sourceAccount}}</td><td>{{p.destinationAccount}}</td><td>{{p.amount | currency:p.currency}}</td><td><span class="pill">{{p.status}}</span></td></tr></tbody></table>
+        <div class="empty" *ngIf="!payments.length">No transactions yet. Create a demo payment to begin.</div></div>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="activeTab === 'Create payment'">
+      <p class="lead">Create a simulated internal transfer. No real money moves.</p>
+      <div class="panel form-panel"><h2>New payment</h2><form (ngSubmit)="submit()">
+        <label>Merchant identifier<input name="merchant" [(ngModel)]="merchant" required maxlength="50"></label>
+        <label>Source account<input name="source" [(ngModel)]="draft.sourceAccount" required></label>
+        <label>Destination account<input name="destination" [(ngModel)]="draft.destinationAccount" required></label>
+        <div class="cols"><label>Amount (USD)<input name="amount" type="number" [(ngModel)]="draft.amount" required min="0.01" step="0.01"></label>
+        <label>Currency<input name="currency" [(ngModel)]="draft.currency" required maxlength="3"></label></div>
+        <label>Idempotency key<div class="inline"><input name="key" [(ngModel)]="key" placeholder="Automatically generated" maxlength="128"><button class="secondary" type="button" (click)="resetKey()">Generate</button></div></label>
+        <p class="hint">Keep the same key and payload to retry without creating a second payment. Generate a new key for a new payment.</p>
+        <button class="primary wide" type="submit" [disabled]="busy">{{busy ? 'Processing…' : 'Submit demo payment'}}</button>
+      </form></div>
+    </ng-container>
+    <ng-container *ngIf="activeTab === 'Investigation'">
+      <p class="lead">Trace a payment to its debit and credit entries and verify the journal is balanced.</p>
+      <div class="panel form-panel"><h2>Payment lookup</h2>
+        <div class="inline"><input aria-label="Payment ID" [(ngModel)]="lookupId" placeholder="Paste a payment UUID"><button class="primary" (click)="findPayment()">Investigate</button></div>
+      </div>
+      <div *ngIf="selected" class="panel investigation">
+        <div class="panel-head"><div><h2>Payment {{selected.id}}</h2><p>Merchant: {{selected.merchantId}}</p></div><span class="pill">{{selected.status}}</span></div>
+        <p><strong>{{selected.amount | currency:selected.currency}}</strong> · {{selected.sourceAccount}} → {{selected.destinationAccount}}</p>
+        <h3>Ledger entries</h3>
+        <table><thead><tr><th>Account</th><th>Direction</th><th>Amount</th></tr></thead><tbody><tr *ngFor="let entry of entries"><td>{{entry.accountId}}</td><td>{{entry.direction}}</td><td>{{entry.amount | currency:entry.currency}}</td></tr></tbody></table>
+        <div class="notice" *ngIf="entries.length === 2">Journal loaded. Inspect the debit and credit values for balancing.</div>
+      </div>
+    </ng-container>
+    <footer>PayFlow portfolio demo · Not for real payments · Do not enter financial credentials</footer>
+  </main>
+</div>
