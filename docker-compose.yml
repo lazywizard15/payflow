@@ -3,7 +3,7 @@ services:
     image: mongo:7
     command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongo_data:/data/db
     healthcheck:
@@ -19,8 +19,8 @@ services:
         condition: service_healthy
     restart: "no"
     entrypoint: ["/bin/bash", "-c"]
-    command: >
-      "mongosh --host mongodb:27017 --eval \"try { rs.status() } catch(e) { rs.initiate({_id:'rs0', members:[{_id:0,host:'mongodb:27017'}]}) }\""
+    command: |
+      mongosh --host mongodb:27017 --quiet --eval "try { rs.status() } catch(e) { rs.initiate({_id:'rs0', members:[{_id:0,host:'mongodb:27017'}]}) }"
 
   api:
     build: ./backend
@@ -30,14 +30,14 @@ services:
     environment:
       MONGODB_URI: mongodb://mongodb:27017/payflow?replicaSet=rs0
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
 
   console:
     build: ./frontend
     depends_on:
       - api
     ports:
-      - "4200:80"
+      - "127.0.0.1:4200:80"
 
 volumes:
   mongo_data:
