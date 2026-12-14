@@ -1,0 +1,217 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" (click)="$event.preventDefault(); activeTab = 'Dashboard'" aria-label="PayFlow home">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span><strong>PayFlow</strong><small>PAYMENTS, MADE CLEAR</small></span>
+    </a>
+
+    <div class="nav-label">WORKSPACE</div>
+    <nav aria-label="Main navigation">
+      <button *ngFor="let tab of tabs" type="button" [class.active]="activeTab === tab"
+        [attr.aria-current]="activeTab === tab ? 'page' : null" (click)="activeTab = tab">
+        <span class="nav-icon" aria-hidden="true">
+          {{tab === 'Dashboard' ? '⌂' : tab === 'Create payment' ? '↗' : tab === 'Accounts' ? '▤' : '⌕'}}
+        </span><span>{{tab === 'Create payment' ? 'New payment' : tab === 'Investigation' ? 'Payment activity' : tab}}</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-account">
+      <span class="avatar">D</span><span><strong>Demo shop</strong><small>Synthetic workspace</small></span>
+      <span class="online-dot" aria-label="Local demo"></span>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div><p class="eyebrow">DEMO SHOP <span>/</span> {{activeTab === 'Create payment' ? 'NEW PAYMENT' : activeTab === 'Investigation' ? 'PAYMENT ACTIVITY' : activeTab | uppercase}}</p>
+        <h1>{{activeTab === 'Create payment' ? 'New payment' : activeTab === 'Investigation' ? 'Payment activity' : activeTab}}</h1></div>
+      <div class="top-actions"><span class="env"><span class="online-dot"></span> DEMO MODE</span>
+        <button class="primary top-cta" type="button" (click)="activeTab = 'Create payment'">＋ New payment</button></div>
+    </header>
+
+    <div class="alert error" role="alert" aria-live="assertive" *ngIf="error">
+      <span class="alert-icon" aria-hidden="true">!</span><span>{{error}}</span>
+      <button type="button" aria-label="Dismiss error" (click)="error = ''">×</button>
+    </div>
+    <div class="alert success" role="status" aria-live="polite" *ngIf="status">
+      <span class="alert-icon" aria-hidden="true">✓</span><span>{{status}}</span>
+      <button type="button" aria-label="Dismiss message" (click)="status = ''">×</button>
+    </div>
+
+    <ng-container *ngIf="activeTab === 'Dashboard'">
+      <section class="welcome-card">
+        <div class="welcome-copy"><span class="welcome-kicker">YOUR PAYMENT WORKSPACE</span>
+          <h2>Move money with<br><em>confidence.</em></h2>
+          <p>Follow every payment from request to settlement. Your demo balances and activity are always one click away.</p>
+          <div class="welcome-actions"><button class="primary" type="button" (click)="activeTab = 'Create payment'">＋ Create a payment</button>
+            <button class="light-button" type="button" (click)="activeTab = 'Accounts'">Manage accounts <span aria-hidden="true">→</span></button></div>
+        </div>
+        <div class="welcome-visual" aria-label="Synthetic payments overview">
+          <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+          <div class="visual-card"><span class="visual-card-label">AVAILABLE ACROSS ACCOUNTS</span>
+            <strong>{{availableVolume | currency:'USD'}}</strong><span class="visual-card-note"><i></i> {{accounts.length}} demo accounts connected</span>
+            <div class="visual-card-footer"><span>USD balance</span><b>••• ••• •••</b></div></div>
+          <div class="floating-chip"><span>✓</span> Secure demo flow</div>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Payment summary">
+        <article class="stat-card"><div class="stat-top"><span>Payment volume</span><span class="stat-icon blue">↗</span></div>
+          <strong>{{totalVolume | currency:'USD'}}</strong><small>Captured and settled payments</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Total payments</span><span class="stat-icon violet">▤</span></div>
+          <strong>{{payments.length}}</strong><small>Recorded in this demo shop</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Funds on hold</span><span class="stat-icon amber">◷</span></div>
+          <strong>{{heldVolume | currency:'USD'}}</strong><small>Authorized or awaiting settlement</small></article>
+      </section>
+
+      <section class="panel accounts-panel">
+        <div class="panel-head"><div><span class="section-kicker">YOUR DEMO BALANCES</span><h2>Accounts</h2>
+          <p>Available funds and active holds for {{merchant}}.</p></div>
+          <button class="secondary" type="button" (click)="activeTab = 'Accounts'">Manage accounts <span aria-hidden="true">→</span></button></div>
+        <div class="table-scroll" *ngIf="accounts.length; else emptyAccounts"><table>
+          <thead><tr><th>Account</th><th>Currency</th><th>Available</th><th>On hold</th></tr></thead>
+          <tbody><tr *ngFor="let account of accounts"><td><span class="account-avatar">{{account.accountNumber.slice(0, 1).toUpperCase()}}</span><strong>{{account.accountNumber}}</strong></td>
+            <td><span class="currency-tag">{{account.currency}}</span></td><td class="amount-cell">{{account.availableBalance | currency:account.currency}}</td>
+            <td>{{account.heldBalance | currency:account.currency}}</td></tr></tbody>
+        </table></div>
+        <ng-template #emptyAccounts><div class="empty-state"><span class="empty-icon">▤</span><strong>No accounts yet</strong>
+          <p>Add a demo account with a starting balance to create and authorize payments.</p>
+          <button class="secondary" type="button" (click)="activeTab = 'Accounts'">Set up an account</button></div></ng-template>
+      </section>
+
+      <section class="panel activity-panel">
+        <div class="panel-head"><div><span class="section-kicker">LATEST UPDATES</span><h2>Recent payments</h2><p>Your latest payment requests and their current status.</p></div>
+          <button class="text-button" type="button" (click)="activeTab = 'Investigation'">View activity <span aria-hidden="true">→</span></button></div>
+        <div class="table-scroll" *ngIf="payments.length; else emptyPayments"><table class="payments-table">
+          <thead><tr><th>Payment</th><th>From</th><th>To</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+          <tbody><tr *ngFor="let p of payments.slice(0, 8)" (click)="inspect(p); activeTab = 'Investigation'">
+            <td><button class="payment-ref" type="button" (click)="$event.stopPropagation(); inspect(p); activeTab = 'Investigation'">{{p.id.slice(0, 8)}}…</button><small>{{p.createdAt | date:'mediumDate'}}</small></td>
+            <td>{{p.sourceAccount}}</td><td>{{p.destinationAccount}}</td><td class="amount-cell">{{p.amount | currency:p.currency}}</td>
+            <td><span class="status-pill" [ngClass]="'status-' + p.status.toLowerCase()">{{p.status}}</span></td><td class="row-arrow">→</td>
+          </tr></tbody></table></div>
+        <ng-template #emptyPayments><div class="empty-state compact"><span class="empty-icon">↗</span><strong>Your activity will show up here</strong>
+          <p>Create a synthetic payment to see it move through the lifecycle.</p><button class="text-button" type="button" (click)="activeTab = 'Create payment'">Create your first payment →</button></div></ng-template>
+      </section>
+    </ng-container>
+
+    <ng-container *ngIf="activeTab === 'Create payment'">
+      <p class="page-intro">Send a synthetic payment between accounts in your demo shop. No real money moves.</p>
+      <div class="payment-layout">
+        <section class="panel form-panel">
+          <div class="form-heading"><span class="form-icon">↗</span><div><h2>Payment details</h2><p>Choose a sender, recipient and amount.</p></div></div>
+          <form (ngSubmit)="submit()" #paymentForm="ngForm">
+            <div class="form-section-label">TRANSFER</div>
+            <label>From account <span class="required">*</span>
+              <select name="source" [(ngModel)]="draft.sourceAccount" (ngModelChange)="paymentDetailsChanged()" required>
+                <option value="" disabled>Select a source account</option>
+                <option *ngFor="let account of accounts" [value]="account.accountNumber">{{account.accountNumber}} · {{account.availableBalance | currency:account.currency}} available</option>
+              </select>
+            </label>
+            <div class="transfer-connector" aria-hidden="true"><span>↓</span></div>
+            <label>To account <span class="required">*</span>
+              <select name="destination" [(ngModel)]="draft.destinationAccount" (ngModelChange)="paymentDetailsChanged()" required>
+                <option value="" disabled>Select a recipient account</option>
+                <option *ngFor="let account of accounts" [value]="account.accountNumber" [disabled]="account.accountNumber === draft.sourceAccount">{{account.accountNumber}} · {{account.currency}}</option>
+              </select>
+            </label>
+            <button class="inline-link" type="button" (click)="activeTab = 'Accounts'">Need another account? Add one <span aria-hidden="true">→</span></button>
+
+            <div class="form-divider"></div>
+            <label>Amount <span class="required">*</span>
+              <div class="amount-input"><span>$</span><input name="amount" type="number" [(ngModel)]="draft.amount" (ngModelChange)="paymentDetailsChanged()" required min="0.01" step="0.01" inputmode="decimal" aria-label="Payment amount in US dollars"><b>USD</b></div>
+            </label>
+            <div class="balance-hint" *ngIf="accountFor(draft.sourceAccount) as source">
+              <span>Available in {{source.accountNumber}}</span><strong>{{source.availableBalance | currency:source.currency}}</strong>
+            </div>
+            <p class="inline-warning" *ngIf="accountFor(draft.sourceAccount) && draft.amount > accountFor(draft.sourceAccount)!.availableBalance">
+              This amount is above the available balance. Authorization will be declined unless you add demo funds.
+            </p>
+
+            <details class="advanced-options"><summary>Request safety</summary><div class="key-display"><span>Unique request key</span><code>{{key}}</code>
+                <button class="text-button" type="button" (click)="resetKey()">Generate new key</button></div>
+              <p>Each new payment gets its own key. Reuse a key only to retry the exact same request.</p></details>
+            <button class="primary submit-button" type="submit" [disabled]="busy || !paymentForm.valid || !draft.sourceAccount || !draft.destinationAccount || draft.sourceAccount === draft.destinationAccount">
+              {{busy ? 'Creating payment…' : 'Continue to payment'}} <span aria-hidden="true">→</span>
+            </button>
+            <p class="safe-note"><span>▣</span> Demo only · Never enter card or bank credentials</p>
+          </form>
+        </section>
+
+        <aside class="payment-aside">
+          <section class="panel how-panel"><span class="section-kicker">WHAT HAPPENS NEXT</span><h2>Three clear steps</h2>
+            <ol class="steps"><li><span class="step-number">1</span><div><strong>Create</strong><p>We record the payment request.</p></div></li>
+              <li><span class="step-number">2</span><div><strong>Authorize</strong><p>Available funds are reserved.</p></div></li>
+              <li><span class="step-number">3</span><div><strong>Capture & settle</strong><p>The journal is posted and funds released.</p></div></li></ol>
+          </section>
+          <section class="trust-card"><span class="trust-mark">✓</span><div><strong>Safe to explore</strong><p>This is a local portfolio demo using synthetic accounts and funds only.</p></div></section>
+        </aside>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="activeTab === 'Accounts'">
+      <p class="page-intro">Create and manage the synthetic accounts used by your demo payments.</p>
+      <div class="accounts-layout">
+        <section class="panel form-panel account-form-panel"><div class="form-heading"><span class="form-icon green">＋</span><div><h2>Add an account</h2><p>Account IDs can be names like “declan” or “rice”.</p></div></div>
+          <form (ngSubmit)="addAccount()" #accountForm="ngForm">
+            <label>Account name or ID <span class="required">*</span><input name="accountNumber" [(ngModel)]="accountDraft.accountNumber" required maxlength="50" pattern="[A-Za-z0-9][A-Za-z0-9._-]*" placeholder="e.g. declan"></label>
+            <label>Starting demo balance <span class="required">*</span><div class="amount-input"><span>$</span><input name="initialBalance" type="number" [(ngModel)]="accountDraft.initialBalance" required min="0" step="0.01" inputmode="decimal" aria-label="Starting balance in US dollars"><b>USD</b></div></label>
+            <div class="field-hint">This balance is synthetic and stays within this local demo.</div>
+            <button class="primary submit-button" type="submit" [disabled]="busy || !accountForm.valid">{{busy ? 'Adding account…' : 'Add demo account'}} <span aria-hidden="true">→</span></button>
+          </form>
+        </section>
+        <section class="account-list-column"><div class="section-title"><div><span class="section-kicker">DEMO SHOP · {{merchant}}</span><h2>Your accounts <span class="count-badge">{{accounts.length}}</span></h2></div></div>
+          <article class="account-card" *ngFor="let account of accounts"><div class="account-card-top"><span class="account-avatar large">{{account.accountNumber.slice(0, 1).toUpperCase()}}</span>
+              <div><strong>{{account.accountNumber}}</strong><span>{{account.currency}} account</span></div><span class="account-state">ACTIVE</span></div>
+            <div class="account-card-balance"><span>Available balance</span><strong>{{account.availableBalance | currency:account.currency}}</strong></div>
+            <div class="account-card-bottom"><span>On hold</span><strong>{{account.heldBalance | currency:account.currency}}</strong></div>
+          </article>
+          <div class="empty-state" *ngIf="!accounts.length"><span class="empty-icon">▤</span><strong>No demo accounts</strong><p>Add an account to start using payments.</p></div>
+        </section>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="activeTab === 'Investigation'">
+      <p class="page-intro">Find a payment, review its timeline and inspect the balanced journal entries.</p>
+      <section class="panel lookup-panel"><div class="lookup-title"><span class="form-icon">⌕</span><div><h2>Find a payment</h2><p>Paste a payment ID or choose one from your recent activity.</p></div></div>
+        <form class="lookup-form" (ngSubmit)="findPayment()"><label class="visually-hidden" for="payment-lookup">Payment ID</label>
+          <input id="payment-lookup" name="paymentLookup" [(ngModel)]="lookupId" placeholder="Payment ID" autocomplete="off">
+          <button class="primary" type="submit" [disabled]="!lookupId.trim() || busy">Search payments</button></form>
+      </section>
+      <section *ngIf="selected" class="panel investigation-panel">
+        <div class="payment-detail-head"><div><span class="section-kicker">PAYMENT DETAILS</span><h2>Payment <span class="mono">{{selected.id.slice(0, 8)}}…</span></h2>
+            <button class="copy-id" type="button" (click)="lookupId = selected.id">{{selected.id}} <span>Copy ID</span></button></div>
+          <span class="status-pill large-pill" [ngClass]="'status-' + selected.status.toLowerCase()">{{selected.status}}</span></div>
+        <div class="detail-summary"><div><span>Amount</span><strong>{{selected.amount | currency:selected.currency}}</strong></div>
+          <div><span>From</span><strong>{{selected.sourceAccount}}</strong></div><div><span>To</span><strong>{{selected.destinationAccount}}</strong></div>
+          <div><span>Created</span><strong>{{selected.createdAt | date:'medium'}}</strong></div></div>
+        <div class="action-row" *ngIf="selected.status === 'CREATED'"><button class="primary" [disabled]="busy" (click)="transition('authorize')">Authorize payment</button>
+          <button class="secondary" [disabled]="busy" (click)="transition('cancel')">Cancel</button><button class="text-button danger-link" [disabled]="busy" (click)="transition('fail')">Mark failed</button></div>
+        <div class="action-row" *ngIf="selected.status === 'AUTHORIZED'"><button class="primary" [disabled]="busy" (click)="transition('capture')">Capture payment</button>
+          <button class="secondary" [disabled]="busy" (click)="transition('cancel')">Cancel & release hold</button><button class="text-button danger-link" [disabled]="busy" (click)="transition('fail')">Mark failed</button></div>
+        <div class="action-row" *ngIf="selected.status === 'CAPTURED'"><button class="primary" [disabled]="busy" (click)="transition('settle')">Settle payment</button>
+          <span class="action-help">Settlement releases the destination hold into available funds.</span></div>
+        <div class="detail-divider"></div>
+        <div class="detail-columns"><section><div class="subsection-head"><div><span class="section-kicker">DOUBLE-ENTRY RECORD</span><h3>Journal entries</h3></div>
+              <span class="balanced-tag" *ngIf="entries.length === 2">✓ Balanced</span></div>
+            <div class="table-scroll" *ngIf="entries.length"><table><thead><tr><th>Account</th><th>Entry</th><th>Amount</th></tr></thead>
+              <tbody><tr *ngFor="let entry of entries"><td>{{entry.accountId}}</td><td><span class="entry-type" [ngClass]="entry.direction.toLowerCase()">{{entry.direction}}</span></td>
+                <td class="amount-cell">{{entry.amount | currency:entry.currency}}</td></tr></tbody></table></div>
+            <div class="empty-journal" *ngIf="!entries.length"><span>Journal entries are created when the payment is captured.</span></div></section>
+          <section class="timeline-section"><span class="section-kicker">PAYMENT PROGRESS</span><h3>Timeline</h3>
+            <ol class="timeline"><li class="complete"><span></span><div><strong>Created</strong><small>{{selected.createdAt | date:'medium'}}</small></div></li>
+              <li [class.complete]="selected.authorizedAt"><span></span><div><strong>Authorized</strong><small>{{selected.authorizedAt ? (selected.authorizedAt | date:'medium') : 'Waiting for authorization'}}</small></div></li>
+              <li [class.complete]="selected.capturedAt"><span></span><div><strong>Captured</strong><small>{{selected.capturedAt ? (selected.capturedAt | date:'medium') : 'Waiting for capture'}}</small></div></li>
+              <li [class.complete]="selected.settledAt"><span></span><div><strong>Settled</strong><small>{{selected.settledAt ? (selected.settledAt | date:'medium') : 'Waiting for settlement'}}</small></div></li></ol>
+          </section></div>
+      </section>
+      <section class="panel recent-panel" *ngIf="payments.length"><div class="panel-head"><div><span class="section-kicker">DEMO SHOP</span><h2>Recent payments</h2><p>Select a payment to inspect its details.</p></div></div>
+        <div class="table-scroll"><table><thead><tr><th>Payment ID</th><th>From</th><th>To</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody><tr *ngFor="let p of payments" (click)="inspect(p)"><td><button class="payment-ref" type="button" (click)="$event.stopPropagation(); inspect(p)">{{p.id.slice(0, 8)}}…</button></td>
+            <td>{{p.sourceAccount}}</td><td>{{p.destinationAccount}}</td><td class="amount-cell">{{p.amount | currency:p.currency}}</td>
+            <td><span class="status-pill" [ngClass]="'status-' + p.status.toLowerCase()">{{p.status}}</span></td></tr></tbody></table></div>
+      </section>
+    </ng-container>
+
+    <footer><span>PayFlow</span> · Local portfolio demo · Synthetic data only</footer>
+  </main>
+</div>

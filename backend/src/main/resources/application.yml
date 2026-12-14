@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: payflow-api
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/payflow?replicaSet=rs0}
+      auto-index-creation: true
+server:
+  port: 8080
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+logging:
+  pattern:
+    level: "%5p [trace=%X{correlationId:-}]"
+payflow:
+  demo:
+    seed-enabled: ${PAYFLOW_DEMO_SEED_ENABLED:false}
