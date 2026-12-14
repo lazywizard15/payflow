@@ -2,6 +2,7 @@ target/
 **/target/
 node_modules/
 dist/
+.angular/
 .env
 *.log
 .idea/

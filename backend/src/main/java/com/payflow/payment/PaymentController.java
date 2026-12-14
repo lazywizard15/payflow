@@ -27,12 +27,37 @@ public class PaymentController {
     }
 
     @GetMapping("/{id}")
-    public Payment get(@PathVariable String id) {
-        return payments.get(id);
+    public Payment get(@RequestHeader("X-Merchant-Id") String merchantId, @PathVariable String id) {
+        return payments.get(merchantId, id);
     }
 
     @GetMapping("/{id}/ledger")
-    public List<LedgerEntry> ledger(@PathVariable String id) {
-        return payments.ledger(id);
+    public List<LedgerEntry> ledger(@RequestHeader("X-Merchant-Id") String merchantId, @PathVariable String id) {
+        return payments.ledger(merchantId, id);
+    }
+
+    @PostMapping("/{id}/authorize")
+    public Payment authorize(@RequestHeader("X-Merchant-Id") String merchantId, @PathVariable String id) {
+        return payments.authorize(merchantId, id);
+    }
+
+    @PostMapping("/{id}/capture")
+    public Payment capture(@RequestHeader("X-Merchant-Id") String merchantId, @PathVariable String id) {
+        return payments.capture(merchantId, id);
+    }
+
+    @PostMapping("/{id}/settle")
+    public Payment settle(@RequestHeader("X-Merchant-Id") String merchantId, @PathVariable String id) {
+        return payments.settle(merchantId, id);
+    }
+
+    @PostMapping("/{id}/cancel")
+    public Payment cancel(@RequestHeader("X-Merchant-Id") String merchantId, @PathVariable String id) {
+        return payments.cancel(merchantId, id);
+    }
+
+    @PostMapping("/{id}/fail")
+    public Payment fail(@RequestHeader("X-Merchant-Id") String merchantId, @PathVariable String id) {
+        return payments.fail(merchantId, id);
     }
 }

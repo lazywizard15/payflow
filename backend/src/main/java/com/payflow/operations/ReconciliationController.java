@@ -26,13 +26,17 @@ public class ReconciliationController {
     public record Summary(int inspected, int exceptions, List<Check> checks) {}
 
     @GetMapping("/reconcile")
-    public Summary reconcile() {
-        var recent = payments.findAll(PageRequest.of(0, 100, Sort.by(Sort.Direction.DESC, "createdAt"))).getContent();
+    public Summary reconcile(@RequestHeader("X-Merchant-Id") String merchantId) {
+        var recent = payments.findByMerchantId(merchantId,
+                PageRequest.of(0, 100, Sort.by(Sort.Direction.DESC, "createdAt"))).getContent();
         var checks = recent.stream().map(this::validate).toList();
         return new Summary(checks.size(), (int) checks.stream().filter(c -> !c.balanced()).count(), checks);
     }
 
     private Check validate(Payment payment) {
+        if (!List.of("CAPTURED", "SETTLED", "COMPLETED").contains(payment.status())) {
+            return new Check(payment.id(), true, "No posted journal expected for " + payment.status());
+        }
         List<LedgerEntry> entries = ledger.findByPaymentId(payment.id());
         BigDecimal debits = BigDecimal.ZERO;
         BigDecimal credits = BigDecimal.ZERO;

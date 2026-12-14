@@ -18,6 +18,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -31,8 +32,8 @@ public class PaymentReportController {
     }
 
     @GetMapping(value = "/payments.pdf", produces = MediaType.APPLICATION_PDF_VALUE)
-    public ResponseEntity<byte[]> paymentReport() throws Exception {
-        List<Payment> records = payments.findAll(PageRequest.of(0, 500,
+    public ResponseEntity<byte[]> paymentReport(@RequestHeader("X-Merchant-Id") String merchantId) throws Exception {
+        List<Payment> records = payments.findByMerchantId(merchantId, PageRequest.of(0, 500,
                 Sort.by(Sort.Direction.DESC, "createdAt"))).getContent();
         List<Map<String, ?>> rows = records.stream().map(p -> {
             Map<String, Object> row = new HashMap<>();

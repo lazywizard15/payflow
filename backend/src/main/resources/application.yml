@@ -15,3 +15,6 @@ management:
 logging:
   pattern:
     level: "%5p [trace=%X{correlationId:-}]"
+payflow:
+  demo:
+    seed-enabled: ${PAYFLOW_DEMO_SEED_ENABLED:false}
